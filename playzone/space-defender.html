@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space Defender | PLAYZONE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d1c;color:white;font-family:Arial;text-align:center;padding:18px}a{color:#42f5a1;text-decoration:none}.top{display:flex;justify-content:space-between;max-width:760px;margin:auto}h1{color:#42f5a1}canvas{display:block;width:min(760px,100%);height:auto;margin:16px auto;background:#050817;border:2px solid #29405c;border-radius:12px}button{background:#42f5a1;border:0;border-radius:8px;padding:11px 18px;font-weight:bold;cursor:pointer;margin:4px}.stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;color:#c5d2e5}
+</style></head><body><div class="top"><b style="color:#42f5a1">PLAYZONE</b><a href="index.html">← Back</a></div><h1>🚀 SPACE DEFENDER</h1><p>Dodge the asteroids and collect stars!</p><div class="stats"><span>Score: <b id="score">0</b></span><span>Lives: <b id="lives">3</b></span><span>Best: <b id="best">0</b></span></div>
+<canvas id="c" width="760" height="480"></canvas><button id="start">START / RESTART</button><p>Move with ← → or A / D. On mobile, drag your ship.</p>
+<script>
+const c=document.querySelector('#c'),x=c.getContext('2d'),$=id=>document.getElementById(id);let ship,rocks,stars,score,lives,run=false,frame=0,keys={},best=+(localStorage.spaceBest||0);$('best').textContent=best;
+function reset(){ship={x:360,y:410};rocks=[];stars=[];score=0;lives=3;frame=0;run=true;hud()}function hud(){$('score').textContent=Math.floor(score);$('lives').textContent=lives;$('best').textContent=best}
+$('start').onclick=reset;onkeydown=e=>{keys[e.key.toLowerCase()]=true};onkeyup=e=>{keys[e.key.toLowerCase()]=false};
+c.addEventListener('pointermove',e=>{if(e.buttons){let r=c.getBoundingClientRect();ship.x=(e.clientX-r.left)*c.width/r.width-18}});
+function loop(){frame++;x.clearRect(0,0,760,480);x.fillStyle='#080d1c';x.fillRect(0,0,760,480);
+for(let i=0;i<65;i++){let sx=(i*127)%760,sy=(i*71+frame*.45)%480;x.fillStyle='#9bb9df';x.fillRect(sx,sy,2,2)}
+if(run){if(keys.arrowleft||keys.a)ship.x-=6;if(keys.arrowright||keys.d)ship.x+=6;ship.x=Math.max(8,Math.min(716,ship.x));
+if(frame%40===0)rocks.push({x:Math.random()*730,y:-25,r:13+Math.random()*13,s:2+Math.random()*2});
+if(frame%105===0)stars.push({x:Math.random()*730,y:-15});
+rocks.forEach(r=>r.y+=r.s);stars.forEach(s=>s.y+=3);
+rocks=rocks.filter(r=>{if(r.y>500)return false;if(Math.hypot(r.x-(ship.x+22),r.y-420)<r.r+17){lives--;return false}return true});
+stars=stars.filter(s=>{if(Math.hypot(s.x-(ship.x+22),s.y-420)<23){score+=10;return false}return s.y<500});
+score+=.035;if(lives<=0)run=false;if(Math.floor(score)>best){best=Math.floor(score);localStorage.spaceBest=best}hud()}
+rocks.forEach(r=>{x.fillStyle='#8294a9';x.beginPath();x.arc(r.x,r.y,r.r,0,7);x.fill();x.fillStyle='#52657b';x.fillRect(r.x-5,r.y-3,8,5)});
+stars.forEach(s=>{x.fillStyle='#ffe36b';x.font='24px Arial';x.fillText('★',s.x,s.y)});
+x.fillStyle='#42f5a1';x.beginPath();x.moveTo(ship.x+22,390);x.lineTo(ship.x,438);x.lineTo(ship.x+44,438);x.closePath();x.fill();x.fillStyle='#b8f4ff';x.fillRect(ship.x+17,420,10,10);
+if(!run){x.fillStyle='white';x.textAlign='center';x.font='bold 34px Arial';x.fillText(frame?'GAME OVER':'PRESS START',380,230);x.font='18px Arial';x.fillText('Your score: '+Math.floor(score),380,263)}requestAnimationFrame(loop)}
+reset();run=false;loop();
+</script></body></html>

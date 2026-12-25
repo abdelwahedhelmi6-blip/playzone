@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ocean Surf | PLAYZONE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071827;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+header{width:min(900px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.logo{color:#42f5a1;font-size:22px;font-weight:900;letter-spacing:2px}
+a{color:#42f5a1;text-decoration:none}
+h1{font-size:clamp(28px,5vw,42px);margin:8px 0}
+p{color:#b7c9d8;text-align:center;margin:8px 0 16px}
+.game-wrap{width:min(900px,100%)}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#102b40;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:bold}
+canvas{display:block;width:100%;background:#087eaa;border:2px solid #1d6682;border-top:0}
+.controls{display:flex;justify-content:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:12px 20px;font-weight:bold;cursor:pointer;background:#42f5a1;color:#07140d}
+button.secondary{background:#203e53;color:white}
+.mobile{display:flex;justify-content:center;gap:16px;margin-top:10px}
+.mobile button{width:75px;height:58px;font-size:23px;touch-action:none}
+.help{text-align:center;font-size:13px;color:#9db3c5;line-height:1.6}
+@media(min-width:700px){.mobile{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">PLAYZONE</div><a href="index.html">← Back to Games</a></header>
+<h1>🌊 Ocean Surf</h1>
+<p>Ride the waves, dodge sharks, icebergs, rocks, whirlpools and more!</p>
+<div class="game-wrap">
+  <div class="hud"><span>⭐ Score: <b id="score">0</b></span><span>❤️ Lives: <b id="lives">3</b></span><span>🏆 Best: <b id="best">0</b></span></div>
+  <canvas id="game" width="850" height="480"></canvas>
+</div>
+<div class="controls">
+  <label for="difficulty" style="align-self:center;color:#b7c9d8;font-weight:bold">DIFFICULTY</label>
+  <select id="difficulty" style="padding:11px 14px;border-radius:9px;background:#203e53;color:white;border:1px solid #42f5a1;font-weight:bold">
+    <option value="easy">Easy</option>
+    <option value="normal" selected>Normal</option>
+    <option value="hard">Hard</option>
+    <option value="master">MASTER</option>
+  </select>
+  <button id="start">START GAME</button>
+  <button class="secondary" id="pause">PAUSE</button>
+  <button class="secondary" id="restart">RESTART</button>
+</div>
+<p id="difficultyInfo" style="font-size:13px;margin:0 0 10px">Normal: balanced waves and obstacles.</p>
+<div class="mobile">
+  <button id="left">◀</button><button id="jump">▲</button><button id="right">▶</button>
+</div>
+<div class="help">Keyboard: ← → or A / D to move · Space / ↑ to jump · P to pause<br>Choose Easy, Normal, Hard or MASTER before starting. Mobile: use the buttons above.</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),bestEl=document.getElementById('best');
+let player,items,obstacles,score,lives,best,playing,paused,frame,keys;
+let difficulty='normal';
+const levels={
+ easy:{label:'Easy',spawn:145,obstacleSpeed:3.7,itemSpeed:3.5,gravity:.48,jump:-12.5,description:'Easy: slower obstacles and more time to react.'},
+ normal:{label:'Normal',spawn:115,obstacleSpeed:5,itemSpeed:4,gravity:.55,jump:-12,description:'Normal: balanced waves and obstacles.'},
+ hard:{label:'Hard',spawn:88,obstacleSpeed:6.2,itemSpeed:4.8,gravity:.62,jump:-12,description:'Hard: faster obstacles and tighter timing.'},
+ master:{label:'MASTER',spawn:65,obstacleSpeed:7.5,itemSpeed:5.5,gravity:.7,jump:-12.5,description:'MASTER: very fast obstacles. Stay sharp!'}
+};
+best=Number(localStorage.getItem('oceanSurfBest')||0);bestEl.textContent=best;
+const difficultySelect=document.getElementById('difficulty');
+const difficultyInfo=document.getElementById('difficultyInfo');
+difficultySelect.addEventListener('change',()=>{
+ difficulty=difficultySelect.value;
+ difficultyInfo.textContent=levels[difficulty].description;
+ reset();
+});
+function reset(){player={x:110,y:340,vy:0,w:62,h:34,onGround:true,inv:0};items=[];obstacles=[];score=0;lives=3;frame=0;playing=false;paused=false;keys={};updateHud();draw()}
+function updateHud(){scoreEl.textContent=score;livesEl.textContent=lives;bestEl.textContent=best}
+function start(){if(lives<=0)reset();playing=true;paused=false}
+function addItem(){items.push({x:880,y:230+Math.random()*145,r:12})}
+function addObstacle(){
+ const types=['shark','iceberg','rock','whirlpool','wave','octopus'];
+ const type=types[Math.floor(Math.random()*types.length)];
+ const base={x:880,y:365,w:46,h:48,type,phase:Math.random()*Math.PI*2};
+ if(type==='shark'){base.y=275+Math.random()*85;base.w=74;base.h=34}
+ if(type==='iceberg'){base.y=335;base.w=58;base.h=78}
+ if(type==='rock'){base.y=355;base.w=48;base.h=52}
+ if(type==='whirlpool'){base.y=370;base.w=66;base.h=34}
+ if(type==='wave'){base.y=305;base.w=72;base.h=64}
+ if(type==='octopus'){base.y=285+Math.random()*60;base.w=58;base.h=58}
+ obstacles.push(base);
+}
+function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function update(){
+ if(!playing||paused)return;frame++;
+ if(keys.left)player.x-=5;if(keys.right)player.x+=5;
+ player.x=Math.max(10,Math.min(770,player.x));
+ if((keys.jump||keys.up)&&player.onGround){player.vy=levels[difficulty].jump;player.onGround=false}
+ player.vy+=levels[difficulty].gravity;player.y+=player.vy;
+ if(player.y>365){player.y=365;player.vy=0;player.onGround=true}
+ if(player.inv>0)player.inv--;
+ if(frame%85===0)addItem();if(frame%115===0)addObstacle();
+ items.forEach(o=>o.x-=4);obstacles.forEach(o=>o.x-=5);
+ items=items.filter(o=>o.x>-30);obstacles=obstacles.filter(o=>o.x>-60);
+ const box={x:player.x+8,y:player.y-26,w:45,h:28};
+ items=items.filter(o=>{let hit=Math.hypot(o.x-(box.x+box.w/2),o.y-(box.y+box.h/2))<25;if(hit){score+=10;return false}return true});
+ obstacles.forEach(o=>{
+  const hitbox={x:o.x+8,y:o.y+8,w:o.w-16,h:o.h-12};
+  if(rectHit(box,hitbox)&&player.inv===0){lives--;player.inv=85;updateHud();if(lives<=0){playing=false}}
+ });
+ score+=0.04;scoreEl.textContent=Math.floor(score);
+ if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('oceanSurfBest',best);bestEl.textContent=best}
+}
+function wave(y,amp,color,phase){ctx.beginPath();ctx.moveTo(0,480);for(let x=0;x<=850;x+=8){ctx.lineTo(x,y+Math.sin(x*.018+frame*.035+phase)*amp)}ctx.lineTo(850,480);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function draw(){
+ ctx.clearRect(0,0,850,480);
+ let sky=ctx.createLinearGradient(0,0,0,480);sky.addColorStop(0,'#68d7ee');sky.addColorStop(.48,'#1aa4c5');sky.addColorStop(1,'#07547f');ctx.fillStyle=sky;ctx.fillRect(0,0,850,480);
+ ctx.fillStyle='#ffe88a';ctx.beginPath();ctx.arc(710,75,38,0,Math.PI*2);ctx.fill();
+ // distant island
+ ctx.fillStyle='#287b67';ctx.beginPath();ctx.moveTo(0,180);ctx.quadraticCurveTo(120,80,250,180);ctx.quadraticCurveTo(350,115,450,190);ctx.lineTo(0,210);ctx.fill();
+ wave(235,12,'#0d8db0',0);wave(290,16,'#087da5',2);wave(350,18,'#066b96',4);wave(410,13,'#07547f',1);
+ // foam streaks
+ ctx.strokeStyle='rgba(220,250,255,.45)';ctx.lineWidth=3;for(let i=0;i<12;i++){let x=(i*91-frame*2)%920;if(x<0)x+=920;ctx.beginPath();ctx.moveTo(x,300+(i%4)*34);ctx.lineTo(x+35,300+(i%4)*34);ctx.stroke()}
+ items.forEach(o=>{ctx.fillStyle='#ffe56b';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?o.r*.45:o.r;ctx.lineTo(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}ctx.closePath();ctx.fill()});
+ obstacles.forEach(o=>{
+  ctx.save();
+  if(o.type==='shark'){
+   ctx.fillStyle='#718b9d';ctx.beginPath();ctx.ellipse(o.x+34,o.y+17,31,12,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(o.x+28,o.y+7);ctx.lineTo(o.x+40,o.y-5);ctx.lineTo(o.x+48,o.y+9);ctx.fill();
+   ctx.beginPath();ctx.moveTo(o.x+10,o.y+17);ctx.lineTo(o.x-2,o.y+5);ctx.lineTo(o.x+1,o.y+28);ctx.fill();
+   ctx.beginPath();ctx.moveTo(o.x+57,o.y+17);ctx.lineTo(o.x+73,o.y+8);ctx.lineTo(o.x+68,o.y+25);ctx.fill();
+   ctx.fillStyle='white';ctx.beginPath();ctx.arc(o.x+52,o.y+13,3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#142b3c';ctx.beginPath();ctx.arc(o.x+53,o.y+13,1.5,0,Math.PI*2);ctx.fill();
+  } else if(o.type==='iceberg'){
+   ctx.fillStyle='#c9f4ff';ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+8,o.y+28);ctx.lineTo(o.x+22,o.y+8);ctx.lineTo(o.x+34,o.y+22);ctx.lineTo(o.x+48,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#70cde5';ctx.lineWidth=3;ctx.stroke();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(o.x+22,o.y+15);ctx.lineTo(o.x+34,o.y+22);ctx.lineTo(o.x+28,o.y+43);ctx.closePath();ctx.fill();
+  } else if(o.type==='rock'){
+   ctx.fillStyle='#71818c';ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+5,o.y+20);ctx.lineTo(o.x+20,o.y+4);ctx.lineTo(o.x+35,o.y+14);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#c0d1d8';ctx.lineWidth=2;ctx.stroke();
+  } else if(o.type==='whirlpool'){
+   ctx.strokeStyle='#9cecff';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(o.x+33,o.y+17,29,12,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#d9fbff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(o.x+33,o.y+17,16,6,0,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle='#064b78';ctx.beginPath();ctx.arc(o.x+33,o.y+17,5,0,Math.PI*2);ctx.fill();
+  } else if(o.type==='wave'){
+   ctx.fillStyle='#c4f5ff';ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.quadraticCurveTo(o.x+10,o.y+8,o.x+38,o.y+22);ctx.quadraticCurveTo(o.x+54,o.y+31,o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(o.x+5,o.y+43);ctx.quadraticCurveTo(o.x+23,o.y+15,o.x+49,o.y+37);ctx.stroke();
+  } else if(o.type==='octopus'){
+   ctx.strokeStyle='#d77acb';ctx.lineWidth=7;ctx.lineCap='round';
+   for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(o.x+18+i*8,o.y+34);ctx.quadraticCurveTo(o.x+5+i*12,o.y+52,o.x+8+i*12,o.y+57);ctx.stroke()}
+   ctx.fillStyle='#a94e9d';ctx.beginPath();ctx.arc(o.x+29,o.y+22,20,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='white';ctx.beginPath();ctx.arc(o.x+22,o.y+19,4,0,Math.PI*2);ctx.arc(o.x+36,o.y+19,4,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#17283d';ctx.beginPath();ctx.arc(o.x+23,o.y+19,2,0,Math.PI*2);ctx.arc(o.x+37,o.y+19,2,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ });
+ // surfer + board
+ if(player && !(player.inv>0&&Math.floor(frame/6)%2===0)){
+  ctx.save();ctx.translate(player.x,player.y);
+  ctx.fillStyle='#ff9f43';ctx.beginPath();ctx.ellipse(34,5,37,8,-.05,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(24,0,20,4);
+  ctx.strokeStyle='#17344a';ctx.lineWidth=5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(30,-8);ctx.lineTo(28,-29);ctx.lineTo(42,-39);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(29,-25);ctx.lineTo(12,-15);ctx.moveTo(30,-25);ctx.lineTo(48,-18);ctx.stroke();
+  ctx.fillStyle='#f2bd8b';ctx.beginPath();ctx.arc(44,-45,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#15344a';ctx.beginPath();ctx.arc(46,-48,9,Math.PI,Math.PI*2);ctx.fill();
+  ctx.restore();
+ }
+ if(!playing){ctx.fillStyle='rgba(3,20,35,.58)';ctx.fillRect(0,0,850,480);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 38px Arial';ctx.fillText(lives<=0?'WIPEOUT!':'OCEAN SURF',425,205);ctx.font='20px Arial';ctx.fillText(lives<=0?'Press RESTART to try again':'Press START GAME · '+levels[difficulty].label,425,245)}
+ else if(paused){ctx.fillStyle='rgba(3,20,35,.55)';ctx.fillRect(0,0,850,480);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 42px Arial';ctx.fillText('PAUSED',425,240)}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+function setKey(k,v){keys[k]=v}
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' '].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')setKey('left',true);if(k==='arrowright'||k==='d')setKey('right',true);if(k==='arrowup'||k===' ')setKey('jump',true);if(k==='p'&&playing)paused=!paused});
+window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')setKey('left',false);if(k==='arrowright'||k==='d')setKey('right',false);if(k==='arrowup'||k===' ')setKey('jump',false)});
+function hold(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}
+hold('left','left');hold('right','right');hold('jump','jump');
+document.getElementById('start').onclick=start;
+document.getElementById('pause').onclick=()=>{if(playing)paused=!paused};
+document.getElementById('restart').onclick=()=>{reset();start()};
+reset();loop();
+</script>
+</body>
+</html>

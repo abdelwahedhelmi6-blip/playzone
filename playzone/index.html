@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAYZONE | Free Online Games</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #090d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  border-bottom: 1px solid #202b40;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: #42f5a1;
+  letter-spacing: 2px;
+}
+
+nav a {
+  color: #b7c2d5;
+  text-decoration: none;
+  margin-left: 22px;
+}
+
+nav a:hover {
+  color: #42f5a1;
+}
+
+.hero {
+  text-align: center;
+  padding: 85px 20px;
+  background: radial-gradient(circle at center, #193b36, #090d18 70%);
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 65px);
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: #42f5a1;
+}
+
+.hero p {
+  color: #a5b2c6;
+  font-size: 17px;
+  margin-bottom: 28px;
+}
+
+.btn {
+  display: inline-block;
+  background: #42f5a1;
+  color: #07140d;
+  padding: 14px 27px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.btn:hover {
+  background: #25d995;
+  transform: translateY(-2px);
+}
+
+.section {
+  padding: 55px 8%;
+}
+
+.section h2 {
+  font-size: 29px;
+  margin-bottom: 27px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: #131c2d;
+  border: 1px solid #26354a;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: #42f5a1;
+}
+
+.game-image {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 65px;
+  background: linear-gradient(135deg, #173d38, #18233d);
+}
+
+.card-content {
+  padding: 20px;
+}
+
+.card h3 {
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: #98a6bb;
+  font-size: 14px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.play {
+  display: inline-block;
+  background: #42f5a1;
+  color: #07140d;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.play:hover {
+  background: #25d995;
+  transform: translateY(-2px);
+}
+
+.about {
+  text-align: center;
+  background: #111a2a;
+  padding: 45px 20px;
+}
+
+.about p {
+  color: #a5b2c6;
+  margin-top: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #78869b;
+  border-top: 1px solid #202b40;
+  font-size: 13px;
+}
+
+@media(max-width: 550px) {
+  header {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  nav a {
+    margin: 0 8px;
+    font-size: 13px;
+  }
+
+  .section {
+    padding: 40px 6%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PLAYZONE</div>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#games">Games</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>WELCOME TO <span>PLAYZONE</span></h1>
+  <p>Discover free games. Play anywhere. Have fun!</p>
+  <a href="#games" class="btn">EXPLORE GAMES</a>
+</section>
+
+<section class="section" id="games">
+
+  <h2>🎮 Our Games</h2>
+
+  <div class="games">
+
+    <!-- NEON SNAKE -->
+    <div class="card">
+      <div class="game-image">🐍</div>
+      <div class="card-content">
+        <h3>Neon Snake</h3>
+        <p>Collect food, grow longer and beat your high score.</p>
+        <a href="./games/snake/index.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- CAR RACING -->
+    <div class="card">
+      <div class="game-image">🏎️</div>
+      <div class="card-content">
+        <h3>Car Racing</h3>
+        <p>Get ready for an exciting racing challenge.</p>
+        <a href="car-racing.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- TIC TAC TOE -->
+    <div class="card">
+      <div class="game-image">⭕</div>
+      <div class="card-content">
+        <h3>Tic Tac Toe</h3>
+        <p>Challenge yourself in this classic game.</p>
+        <a href="tic-tac-toe.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- CHESS -->
+    <div class="card">
+      <div class="game-image">♟️</div>
+      <div class="card-content">
+        <h3>Chess</h3>
+        <p>Challenge your mind. Play against friends or computer.</p>
+        <a href="chess.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- JUNGLE JUMP -->
+    <div class="card">
+      <div class="game-image">🌴</div>
+      <div class="card-content">
+        <h3>Jungle Jump</h3>
+        <p>Jump across platforms, collect coins and avoid enemies!</p>
+        <a href="jungle-jump.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- OCEAN SURF -->
+    <div class="card">
+      <div class="game-image">🏄</div>
+      <div class="card-content">
+        <h3>Ocean Surf</h3>
+        <p>Ride the waves, dodge sharks, icebergs and ocean obstacles!</p>
+        <a href="ocean-surf.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- SPACE DEFENDER -->
+    <div class="card">
+      <div class="game-image">🚀</div>
+      <div class="card-content">
+        <h3>Space Defender</h3>
+        <p>Dodge asteroids and collect stars in space!</p>
+        <a href="space-defender.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- MEMORY CARDS -->
+    <div class="card">
+      <div class="game-image">🧠</div>
+      <div class="card-content">
+        <h3>Memory Cards</h3>
+        <p>Find all matching pairs and test your memory!</p>
+        <a href="memory-cards.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+    <!-- 2048 -->
+    <div class="card">
+      <div class="game-image">🔢</div>
+      <div class="card-content">
+        <h3>2048 Challenge</h3>
+        <p>Combine matching numbers and reach 2048!</p>
+        <a href="2048-challenge.html" class="play">PLAY NOW</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="about" id="about">
+  <h2>About PLAYZONE</h2>
+  <p>A small independent arcade made for everyone who loves games.</p>
+</section>
+
+<footer>
+  © 2026 PLAYZONE. All rights reserved.
+</footer>
+
+</body>
+</html>
